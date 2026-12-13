@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Within - Find the colours inside an image</title>
+<title>Within · Deen’s Plot</title>
 <meta name="description" content="Share an image. We'll find the colours within it, name them after real pigments, and return them to you.">
 <meta property="og:title" content="Within — the colours inside an image">
 <meta property="og:description" content="Share an image. We'll find the colours within it, name them after real pigments, and return them to you.">
@@ -12,266 +12,206 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Within — the colours inside an image">
 <meta name="twitter:description" content="Find the colours inside any image. Named after real pigments. Save the card.">
-<meta name="theme-color" content="#F3EFE4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+(function () {
+  var root = document.documentElement;
+  try {
+    var t = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', t || (prefersDark ? 'dark' : 'light'));
+  } catch (e) { root.setAttribute('data-theme', 'light'); }
+})();
+</script>
 <style>
-  :root{
-    --paper:      #F3EFE4;   /* warm cream field                 */
-    --paper-deep: #ECE5D5;   /* frames, recessed panels          */
-    --paper-edge: #E4DCC8;
-    --ink:        #26221A;   /* warm near-black, all text        */
-    --ink-soft:   #7A7263;   /* captions, data, hairline text    */
-    --hair:       #D9D0BD;   /* hairlines                        */
-    --hair-soft:  #E3DBC9;
-    --serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
-    --mono:  "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-    --ease: cubic-bezier(.22,.61,.36,1);
-  }
+/* Tokens: Deen's Plot design system */
+:root,[data-theme=light]{--paper:#fafaf7;--ink:#111111;--accent:#111111;--muted:#8a8a85;--line:rgba(0,0,0,.12);--stage:rgba(0,0,0,.03);--toggle-track:rgba(17,17,17,.35);--toggle-fill:rgba(17,17,17,0);--toggle-dot:rgba(17,17,17,.5);color-scheme:light}
+[data-theme=dark]{--paper:#141413;--ink:#eaeae5;--accent:#eaeae5;--muted:#8e8e88;--line:rgba(255,255,255,.14);--stage:rgba(255,255,255,.04);--toggle-track:rgba(234,234,229,.5);--toggle-fill:rgba(234,234,229,.15);--toggle-dot:rgba(234,234,229,.9);color-scheme:dark}
+:root{--font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--gutter:1.5rem;--space-4:.25rem;--space-8:.5rem;--space-12:.75rem;--space-16:1rem;--space-24:1.5rem;--space-40:2.5rem;--space-48:3rem;--space-80:5rem;
+  --wide:min(1180px,calc(100% - 2 * var(--gutter)));--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box}
+html{font-family:var(--font-sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{margin:0;color:var(--ink);background:var(--paper);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.col{width:var(--wide);margin-left:auto;margin-right:auto}
 
-  *{ box-sizing:border-box; }
-  html,body{ margin:0; padding:0; }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--serif);
-    font-size:18px;
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
-    min-height:100vh;
-  }
+/* Header: name + blink dot, muted nav, theme toggle, hairline */
+.site-header{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;align-items:center;justify-content:space-between;padding:clamp(2rem,8vh,5rem) 0 var(--space-16);border-bottom:1px solid var(--line)}
+.site-title{margin:0;font-size:15px;line-height:1.6;font-weight:500}
+.site-title a{color:var(--ink);display:inline-flex;align-items:center;gap:.45em}
+.blink{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:currentColor;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}
+.site-nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center}
+.site-nav a{color:var(--muted)}.site-nav a:hover{color:var(--ink)}
+.theme-toggle{position:relative;width:17.5px;height:8.75px;padding:0;border:1px solid var(--toggle-track);border-radius:999px;background:var(--toggle-fill);cursor:pointer}
+.theme-toggle::after{content:"";position:absolute;top:50%;left:1.25px;width:5px;height:5px;border-radius:50%;background:var(--toggle-dot);transform:translateY(-50%);transition:left .2s ease,background-color .2s ease}
+.theme-toggle:hover::after{background:var(--accent)}
+[data-theme=dark] .theme-toggle::after{left:calc(100% - 6.25px)}
 
-  /* subtle paper grain, kept nearly invisible */
-  body::before{
-    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-    opacity:.5;
-    background-image:
-      radial-gradient(rgba(120,110,88,.035) 1px, transparent 1px),
-      radial-gradient(rgba(120,110,88,.025) 1px, transparent 1px);
-    background-size:22px 22px, 13px 13px;
-    background-position:0 0, 7px 9px;
-  }
+/* Intro */
+.intro{margin:var(--space-48) auto var(--space-40)}
+.intro h2{margin:0 0 var(--space-4);font-size:25.6px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
+.intro p{margin:0;font-size:13px;color:var(--muted)}
 
-  .wrap{ position:relative; z-index:1; max-width:960px; margin:0 auto; padding:48px 28px 80px; }
+/* Section heads: a muted label over a hairline */
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:1em;padding-bottom:var(--space-8);border-bottom:1px solid var(--line);margin-bottom:var(--space-24)}
+.head h3{margin:0;font-size:11px;line-height:1.6;font-weight:400;color:var(--muted)}
+.head .meta{margin:0;font-size:11px;line-height:1.6;color:var(--muted);font-variant-numeric:tabular-nums}
 
-  /* ---------- masthead ---------- */
-  .masthead{ text-align:center; margin-bottom:40px; }
-  .mark{ display:inline-flex; gap:3px; margin-bottom:14px; }
-  .mark span{ width:11px; height:11px; display:block; transition:background-color .8s var(--ease); }
-  .wordmark{
-    font-size:34px; font-weight:500; letter-spacing:.01em; line-height:1; margin:0;
-  }
-  .wordmark em{ font-style:italic; font-weight:400; }
-  .tagline{
-    font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
-    color:var(--ink-soft); margin-top:12px;
-  }
+/* Plain text buttons, underlined on hover */
+.btn{background:none;border:0;padding:0;cursor:pointer;font-size:13px;line-height:1.6;color:var(--ink)}
+.btn.quiet{color:var(--muted)}
+.btn:hover,.btn:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 
-  /* ---------- shared frame ---------- */
-  .panel{
-    background:var(--paper-deep);
-    border:1px solid var(--hair);
-    padding:44px 40px;
-  }
+/* Empty state: a hairline drop field */
+#empty{border:1px solid var(--line);background:var(--stage);padding:clamp(3rem,12vh,7rem) var(--space-24);text-align:center;transition:border-color .2s ease}
+.invite{font-size:19px;line-height:1.4;max-width:28ch;margin:0 auto var(--space-24);font-weight:400}
+.choose{background:none;border:1px solid var(--ink);padding:.45rem 1.1rem;cursor:pointer;font-size:13px;line-height:1.6;color:var(--ink);transition:background-color .15s,color .15s}
+.choose:hover,.choose:focus-visible{background:var(--ink);color:var(--paper)}
+.drop-hint{font-size:13px;color:var(--muted);margin:var(--space-16) 0 0;min-height:1.6em}
+.examples{font-size:11px;color:var(--muted);margin:var(--space-40) 0 0}
+body.dragging #empty{border-color:var(--ink)}
+.dropveil{position:fixed;inset:12px;border:1px solid var(--ink);z-index:5;pointer-events:none;opacity:0;transition:opacity .2s ease}
+body.dragging .dropveil{opacity:1}
 
-  /* ---------- empty state ---------- */
-  #empty{ text-align:center; }
-  .invite{
-    font-size:23px; line-height:1.42; max-width:30ch; margin:0 auto 30px;
-  }
-  .invite em{ font-style:italic; }
-  .choose{
-    font-family:var(--serif); font-size:17px; color:var(--ink); background:transparent;
-    border:1px solid var(--ink); padding:11px 26px; cursor:pointer;
-    letter-spacing:.01em; transition:background-color .35s var(--ease), color .35s var(--ease);
-  }
-  .choose:hover, .choose:focus-visible{ background:var(--ink); color:var(--paper); }
-  .drop-hint{
-    font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase;
-    color:var(--ink-soft); margin-top:20px; min-height:1.2em; transition:color .3s var(--ease);
-  }
-  .examples{
-    font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
-    color:var(--hair); margin-top:34px;
-  }
+/* Result */
+#result{display:none}
+#result.on{display:block}
 
-  /* whole-page drag affordance */
-  body.dragging{ background:var(--paper-edge); }
-  body.dragging .panel{ border-color:var(--ink); }
-  .dropveil{
-    position:fixed; inset:14px; border:1px solid var(--ink); z-index:5;
-    pointer-events:none; opacity:0; transition:opacity .25s var(--ease);
-  }
-  body.dragging .dropveil{ opacity:1; }
+/* The image, shown large; click for full screen */
+.plate{margin:0 0 var(--space-24);display:flex;justify-content:center}
+.plate button{display:block;padding:0;border:0;background:var(--stage);cursor:zoom-in;max-width:100%}
+.plate img{display:block;max-width:100%;max-height:82vh;width:auto;height:auto;opacity:0;transition:opacity .6s var(--ease)}
+#result.revealed .plate img{opacity:1}
 
-  /* ---------- result ---------- */
-  #result{ display:none; }
-  #result.on{ display:block; }
+/* index strip */
+.spine{display:flex;height:8px;margin:0 0 var(--space-24)}
+.spine span{flex:1;transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+#result.revealed .spine span{transform:none}
 
-  .plate{ margin-bottom:30px; text-align:center; }
-  .plate-inner{
-    display:inline-block; background:var(--paper); padding:12px;
-    border:1px solid var(--ink);
-    box-shadow:0 22px 44px -30px rgba(40,34,22,.55);
-    max-width:100%;
-  }
-  .plate-inner img{
-    display:block; max-width:100%; max-height:46vh; width:auto; height:auto;
-    opacity:0; transform:scale(.985); transition:opacity .7s var(--ease), transform .7s var(--ease);
-  }
-  #result.revealed .plate-inner img{ opacity:1; transform:none; }
+/* swatch columns */
+.swatches{display:grid;gap:0;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));border-left:1px solid var(--line)}
+.swatch{background:none;border:0;border-right:1px solid var(--line);padding:0;cursor:pointer;text-align:left;color:var(--ink);
+  opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(var(--i,0) * 50ms)}
+#result.revealed .swatch{opacity:1;transform:none}
+.chip{display:block;position:relative;height:clamp(240px,46vh,420px);width:100%;overflow:hidden}
+.cap{position:absolute;bottom:var(--space-16);left:0;right:0;margin:0 auto;width:max-content;writing-mode:vertical-rl;transform:rotate(180deg);
+  display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.cap .nm{font-size:15px;line-height:1;font-weight:500}
+.cap .hx{font-size:11px;line-height:1;font-variant-numeric:tabular-nums;opacity:.8}
+.swatch:focus-visible{outline:none}.swatch:focus-visible .chip{outline:1px solid var(--ink);outline-offset:-4px}
 
-  /* index strip */
-  .spine{ display:flex; height:10px; margin:0 auto 26px; max-width:560px;
-    outline:1px solid rgba(38,34,26,.14); }
-  .spine span{ flex:1; transform:scaleY(0); transform-origin:bottom; transition:transform .5s var(--ease); }
-  #result.revealed .spine span{ transform:none; }
+/* controls: a hairline row */
+.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-16) var(--space-24);margin-top:var(--space-24);padding-top:var(--space-12);border-top:1px solid var(--line);
+  opacity:0;transition:opacity .5s var(--ease) .3s}
+#result.revealed .controls{opacity:1}
+.stepper{display:flex;align-items:center;gap:var(--space-12);font-size:13px;color:var(--muted)}
+.stepper button{width:24px;height:24px;line-height:1;padding:0;background:none;border:1px solid var(--line);color:var(--ink);cursor:pointer;font-size:14px;transition:border-color .15s}
+.stepper button:hover:not(:disabled){border-color:var(--ink)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper .num{min-width:1.6em;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:var(--space-24)}
 
-  /* swatch columns */
-  .swatches{
-    display:grid; gap:6px;
-    grid-template-columns:repeat(var(--n,10), 1fr);
-  }
-  .swatch{
-    background:none; border:0; padding:0; cursor:pointer; font-family:inherit;
-    opacity:0; transform:translateY(10px);
-    transition:opacity .5s var(--ease), transform .5s var(--ease);
-    transition-delay:calc(var(--i,0) * 55ms);
-  }
-  #result.revealed .swatch{ opacity:1; transform:none; }
-  .chip{
-    display:block;
-    position:relative; height:274px; width:100%; overflow:hidden;
-    outline:1px solid rgba(38,34,26,.10); outline-offset:-1px;
-    transition:transform .3s var(--ease);
-  }
-  .swatch:hover .chip, .swatch:focus-visible .chip{ transform:translateY(-3px); }
-  .swatch:focus-visible{ outline:none; }
-  .swatch:focus-visible .chip{ outline:1.5px solid var(--ink); outline-offset:2px; }
-  /* label lives inside the column, rotated, reading bottom-to-top */
-  .cap{
-    position:absolute; bottom:18px; left:0; right:0; margin:0 auto; width:max-content;
-    writing-mode:vertical-rl; transform:rotate(180deg);
-    display:flex; flex-direction:column; gap:8px; align-items:flex-start;
-    pointer-events:none;
-  }
-  .cap .hx{ font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; opacity:.92; }
-  .cap .nm{ font-style:italic; font-size:18px; line-height:1; }
+.coda{font-size:13px;color:var(--muted);margin:var(--space-40) 0 0}
+.status{font-size:13px;color:var(--muted);min-height:1.6em;margin:var(--space-24) auto 0}
 
-  /* controls */
-  .controls{
-    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px;
-    margin-top:34px; padding-top:22px; border-top:1px solid var(--hair);
-    opacity:0; transition:opacity .6s var(--ease) .3s;
-  }
-  #result.revealed .controls{ opacity:1; }
-  .stepper{ display:flex; align-items:center; gap:14px;
-    font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); }
-  .stepper button{
-    font-family:var(--mono); font-size:15px; width:28px; height:28px; line-height:1;
-    background:transparent; border:1px solid var(--hair); color:var(--ink); cursor:pointer;
-    transition:border-color .3s var(--ease), background-color .3s var(--ease);
-  }
-  .stepper button:hover:not(:disabled){ border-color:var(--ink); }
-  .stepper button:disabled{ opacity:.35; cursor:default; }
-  .stepper .num{ min-width:1.4em; text-align:center; color:var(--ink); font-size:13px; }
-  .actions{ display:flex; gap:12px; }
-  .btn{
-    font-family:var(--serif); font-size:16px; padding:9px 20px; cursor:pointer; background:transparent;
-    border:1px solid var(--ink); color:var(--ink);
-    transition:background-color .35s var(--ease), color .35s var(--ease);
-  }
-  .btn:hover, .btn:focus-visible{ background:var(--ink); color:var(--paper); }
-  .btn.ghost{ border-color:var(--hair); color:var(--ink-soft); }
-  .btn.ghost:hover, .btn.ghost:focus-visible{ background:transparent; border-color:var(--ink); color:var(--ink); }
+/* Footer: small muted line over a hairline */
+footer{display:flex;flex-wrap:wrap;gap:1rem;align-items:baseline;margin-top:var(--space-80);padding:var(--space-16) 0 var(--space-40);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer span{margin-right:auto}
+footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
 
-  .coda{ text-align:center; font-style:italic; color:var(--ink-soft); font-size:16px;
-    margin:38px auto 0; max-width:44ch; }
-  .status{ text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--ink-soft); min-height:1.2em; margin-top:38px; }
+/* toast */
+.toast{position:fixed;left:50%;bottom:var(--space-24);transform:translate(-50%,10px);background:var(--paper);border:1px solid var(--line);color:var(--ink);
+  padding:var(--space-8) var(--space-16);font-size:13px;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .thx{color:var(--muted);font-variant-numeric:tabular-nums}
 
-  /* toast */
-  .toast{
-    position:fixed; left:50%; bottom:30px; transform:translate(-50%,14px);
-    background:var(--paper); border:1px solid var(--ink); color:var(--ink);
-    padding:11px 20px; font-size:15px; z-index:20; opacity:0; pointer-events:none;
-    box-shadow:0 16px 34px -24px rgba(40,34,22,.6);
-    transition:opacity .35s var(--ease), transform .35s var(--ease);
-  }
-  .toast.show{ opacity:1; transform:translate(-50%,0); }
-  .toast .tnm{ font-style:italic; }
-  .toast .thx{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); letter-spacing:.06em; }
+/* Lightbox: the image alone on paper, filling the screen */
+.lb{position:fixed;inset:0;background:var(--paper);z-index:20;display:none;align-items:center;justify-content:center;padding:3.75rem var(--space-40) var(--space-80)}
+.lb.on{display:flex}
+.lb img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-out}
+.lb-meta{position:absolute;left:var(--gutter);right:var(--gutter);bottom:var(--space-24);display:flex;justify-content:space-between;gap:1em;padding-top:var(--space-12);border-top:1px solid var(--line);color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.lb-strip{display:flex;height:8px;width:min(320px,40vw);align-self:center}
+.lb-strip span{flex:1}
+.lb-x{position:absolute;top:var(--space-16);right:var(--gutter);background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:var(--space-8)}
+.lb-x:hover{color:var(--ink)}
 
-  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-  @media (max-width:680px){
-    .wrap{ padding:36px 18px 64px; }
-    .panel{ padding:32px 22px; }
-    .swatches{ grid-template-columns:repeat(3,1fr); gap:6px; }
-    .chip{ height:230px; }
-    .cap .nm{ font-size:16px; }
-    .controls{ justify-content:center; }
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    *{ animation:none !important; }
-    .plate-inner img, .swatch, .spine span, .controls{ transition:none; opacity:1; transform:none; }
-    .chip{ transition:none; }
-  }
+@media (max-width:720px){
+  .swatches{grid-template-columns:repeat(min(var(--n,10),4),minmax(0,1fr));border-top:1px solid var(--line)}
+  .swatch{border-bottom:1px solid var(--line)}
+  .chip{height:220px}
+  .lb{padding:3.75rem 0 var(--space-80)}
+}
+@media (max-width:480px){.site-header{flex-direction:column;align-items:flex-start;gap:var(--space-8)}.intro{margin-top:2.25rem}.actions{gap:var(--space-16)}}
+@media (prefers-reduced-motion:reduce){
+  .blink{animation:none}
+  .plate img,.swatch,.spine span,.controls,.theme-toggle::after{transition:none;opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-  <div class="dropveil" aria-hidden="true"></div>
+<div class="dropveil" aria-hidden="true"></div>
 
-  <div class="wrap">
-    <header class="masthead">
-      <div class="mark" id="mark" aria-hidden="true">
-        <span style="background:#96502E"></span><span style="background:#C99B3B"></span>
-        <span style="background:#566A44"></span><span style="background:#607080"></span>
+<header class="site-header col">
+<h1 class="site-title"><a href="https://deeeen.xyz/">Deen’s Plot <span class="blink" aria-hidden="true"></span></a></h1>
+<nav class="site-nav"><a href="https://deeeen.xyz/">Home</a><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode"></button></nav>
+</header>
+
+<section class="intro col"><h2>Within</h2><p>Find the colours inside an image, named after real pigments.</p></section>
+
+<main class="col">
+  <!-- EMPTY STATE -->
+  <section id="empty" aria-labelledby="invite-t">
+    <p class="invite" id="invite-t">Share an image. We’ll find the colours within it, and return them to you.</p>
+    <button class="choose" id="chooseBtn">Choose an image</button>
+    <p class="drop-hint" id="dropHint">or drop one anywhere on this page</p>
+    <p class="examples">A painting · a photograph · a film still · a room you liked</p>
+    <input type="file" id="file" accept="image/*" class="sr" aria-hidden="true" tabindex="-1">
+  </section>
+
+  <!-- RESULT STATE -->
+  <section id="result" aria-live="polite">
+    <div class="plate"><button type="button" id="open" aria-label="Open the image full size"><img id="shot" alt="The image you shared"></button></div>
+    <div class="spine" id="spine" aria-hidden="true"></div>
+    <div class="head"><h3>Colours found within</h3><p class="meta">click a colour to copy its hex</p></div>
+    <div class="swatches" id="swatches"></div>
+
+    <div class="controls">
+      <div class="stepper" role="group" aria-label="Number of colours">
+        <span>Colours</span>
+        <button id="minus" aria-label="Fewer colours">–</button>
+        <span class="num" id="count" aria-live="polite">10</span>
+        <button id="plus" aria-label="More colours">+</button>
       </div>
-      <h1 class="wordmark"><em>Within</em></h1>
-      <p class="tagline">Find the colours inside an image</p>
-    </header>
-
-    <!-- EMPTY STATE -->
-    <section id="empty" class="panel" aria-labelledby="invite-t">
-      <p class="invite" id="invite-t">Share an image. We'll find the colours <em>within</em> it, and return them to you.</p>
-      <button class="choose" id="chooseBtn">Choose an image</button>
-      <p class="drop-hint" id="dropHint">or drop one anywhere on this page</p>
-      <p class="examples">A painting · a photograph · a film still · a room you liked</p>
-      <input type="file" id="file" accept="image/*" class="sr" aria-hidden="true">
-    </section>
-
-    <!-- RESULT STATE -->
-    <section id="result" aria-live="polite">
-      <div class="plate">
-        <div class="plate-inner"><img id="shot" alt="The image you shared"></div>
+      <div class="actions">
+        <button class="btn" id="save">Save the card</button>
+        <button class="btn quiet" id="again">Try another</button>
       </div>
-      <div class="spine" id="spine" aria-hidden="true"></div>
-      <div class="swatches" id="swatches"></div>
+    </div>
 
-      <div class="controls">
-        <div class="stepper" role="group" aria-label="Number of colours">
-          <span>Colours</span>
-          <button id="minus" aria-label="Fewer colours">–</button>
-          <span class="num" id="count" aria-live="polite">10</span>
-          <button id="plus" aria-label="More colours">+</button>
-        </div>
-        <div class="actions">
-          <button class="btn" id="save">Save the card</button>
-          <button class="btn ghost" id="again">Try another</button>
-        </div>
-      </div>
+    <p class="coda">These colours were found within your image, and returned to you with care.</p>
+  </section>
 
-      <p class="coda">These colours were found within your image, and returned to you with care.</p>
-    </section>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
 
-    <p class="status" id="status" aria-live="polite"></p>
-  </div>
+<footer class="col"><span>Client-side and private: your image never leaves this browser.</span><a href="https://github.com/gundaIf/within" target="_blank" rel="noopener">source</a></footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden>
+  <button class="lb-x" id="lbx" aria-label="Close">close</button>
+  <img id="lbi" alt="The image you shared, full size">
+  <div class="lb-meta"><span id="lbm"></span><span class="lb-strip" id="lbs" aria-hidden="true"></span></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -298,7 +238,7 @@ const chroma = lab => Math.hypot(lab[1],lab[2]);
 const de76 = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const hex = (r,g,b) => "#" + [r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("").toUpperCase();
 const lumOf = (r,g,b) => (0.299*r + 0.587*g + 0.114*b) / 255;
-const INK = "#26221A", CREAM = "#F3EFE4";
+const INK = "#111111", CREAM = "#FAFAF7";
 const labelInkFor = rgb => lumOf(...rgb) > 0.58 ? INK : CREAM;   // legible label on a column
 
 /* ---------- lightness shift, for the column gradient ---------- */
@@ -449,7 +389,8 @@ const $ = id => document.getElementById(id);
 const empty=$("empty"), result=$("result"), fileInput=$("file"),
       shot=$("shot"), spine=$("spine"), swatchesEl=$("swatches"),
       status=$("status"), toast=$("toast"), countEl=$("count"),
-      minus=$("minus"), plus=$("plus"), dropHint=$("dropHint"), mark=$("mark");
+      minus=$("minus"), plus=$("plus"), dropHint=$("dropHint"),
+      lb=$("lb"), lbi=$("lbi"), lbm=$("lbm"), lbs=$("lbs");
 
 const READING = ["Reading the light in your image…","Sorting the pigments…","Naming what we found…"];
 
@@ -519,7 +460,6 @@ function buildPalette(){
   paletteNames = namePalette(paletteRGB);
   renderSpine();
   renderSwatches();
-  recolorMark();
   document.documentElement.style.setProperty("--n", paletteRGB.length);
 }
 
@@ -549,10 +489,26 @@ function renderSwatches(){
     swatchesEl.appendChild(b);
   });
 }
-function recolorMark(){
-  const picks = paletteRGB.slice(0,4);
-  [...mark.children].forEach((sp,i)=>{ if(picks[i]) sp.style.background = hex(...picks[i]); });
+/* ---------- lightbox: the image full size ---------- */
+function openLightbox(){
+  if(!sourceImg) return;
+  lbi.src = sourceImg.src;
+  lbm.textContent = sourceImg.naturalWidth + " × " + sourceImg.naturalHeight;
+  lbs.innerHTML = paletteRGB.map(rgb=>`<span style="background:${hex(...rgb)}"></span>`).join("");
+  lb.hidden = false; lb.classList.add("on"); document.body.style.overflow="hidden";
+  $("lbx").focus();
 }
+function closeLightbox(){
+  lb.classList.remove("on"); lb.hidden = true; document.body.style.overflow="";
+  $("open").focus();
+}
+$("open").addEventListener("click", openLightbox);
+$("lbx").addEventListener("click", closeLightbox);
+lbi.addEventListener("click", closeLightbox);
+window.addEventListener("keydown", e=>{ if(e.key==="Escape" && lb.classList.contains("on")) closeLightbox(); });
+
+/* ---------- theme toggle ---------- */
+(function(){var btn=$("theme-toggle");if(!btn)return;btn.addEventListener("click",function(){var current=document.documentElement.getAttribute("data-theme");var next=current==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem("theme",next)}catch(e){}})})();
 
 function recount(d){
   const next = Math.max(CLAMP[0], Math.min(CLAMP[1], count+d));
@@ -569,7 +525,7 @@ async function copyHex(h,nm){
   try{ await navigator.clipboard.writeText(h); }
   catch{ const t=document.createElement("textarea"); t.value=h; document.body.appendChild(t); t.select();
     try{ document.execCommand("copy"); }catch{} t.remove(); }
-  showToast(`Copied &nbsp;<span class="thx">${h}</span>&nbsp; — <span class="tnm">${nm}</span>`);
+  showToast(`Copied ${nm} &nbsp;<span class="thx">${h}</span>`);
 }
 let toastTimer=null;
 function showToast(html){
@@ -591,12 +547,7 @@ async function exportCard(){
   status.textContent = "Composing the card…";
 
   // make sure the fonts are ready before we paint text to canvas
-  try{
-    await document.fonts.load('italic 400 40px "EB Garamond"');
-    await document.fonts.load('500 40px "EB Garamond"');
-    await document.fonts.load('400 24px "IBM Plex Mono"');
-    await document.fonts.ready;
-  }catch{}
+  try{ await document.fonts.ready; }catch{}
 
   const S = 2;                      // supersample for crispness
   const W = 1080, H = 1620;         // 2:3 poster
@@ -605,7 +556,8 @@ async function exportCard(){
   const ctx = cv.getContext("2d");
   ctx.scale(S,S);
   ctx.textBaseline = "alphabetic";
-  const paper = "#F3EFE4", ink = "#26221A", inkSoft = "#7A7263";
+  const paper = "#FAFAF7", ink = "#111111", inkSoft = "#8A8A85";
+  const SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
   // field
   ctx.fillStyle = paper; ctx.fillRect(0,0,W,H);
@@ -619,22 +571,17 @@ async function exportCard(){
   let iw = plateMaxW, ih = iw/ir;
   if(ih > plateMaxH){ ih = plateMaxH; iw = ih*ir; }
   const ix = plateX + (plateMaxW - iw)/2, iy = plateY;
-  ctx.save();
-  ctx.shadowColor = "rgba(40,34,22,.35)"; ctx.shadowBlur = 46; ctx.shadowOffsetY = 26;
-  ctx.fillStyle = "#fff"; ctx.fillRect(ix-12, iy-12, iw+24, ih+24);   // paper mat
-  ctx.restore();
   ctx.drawImage(sourceImg, ix, iy, iw, ih);
-  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.strokeRect(ix-12+1, iy-12+1, iw+24-2, ih+24-2);
-  const plateBottom = iy - 12 + ih + 24;
+  const plateBottom = iy + ih;
 
   // ---- right vertical caption (rotated) ----
   ctx.save();
   ctx.translate(W - M + 20, plateY + 6);
   ctx.rotate(Math.PI/2);
   setTracking(ctx, 3);
-  ctx.font = '500 15px "IBM Plex Mono", monospace'; ctx.fillStyle = ink;
+  ctx.font = '500 15px ' + SANS; ctx.fillStyle = ink;
   ctx.fillText(CARD_KICKER, 0, 0);
-  ctx.font = '400 13px "IBM Plex Mono", monospace'; ctx.fillStyle = inkSoft;
+  ctx.font = '400 13px ' + SANS; ctx.fillStyle = inkSoft;
   const dateStr = new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
   const rightTail = SITE_LABEL ? (dateStr + "   ·   " + SITE_LABEL.toUpperCase()) : dateStr;
   ctx.fillText(rightTail, 0, 22);
@@ -645,7 +592,6 @@ async function exportCard(){
   const spineY = plateBottom + 46, spineH = 12, spineX = M, spineW = W - M - capW - M;
   const seg = spineW / paletteRGB.length;
   paletteRGB.forEach((rgb,i)=>{ ctx.fillStyle = hex(...rgb); ctx.fillRect(spineX + i*seg, spineY, Math.ceil(seg)+0.5, spineH); });
-  ctx.strokeStyle = "rgba(38,34,26,.18)"; ctx.lineWidth = 1; ctx.strokeRect(spineX+.5, spineY+.5, spineW-1, spineH-1);
 
   // ---- swatch columns with rotated labels ----
   const colTop = spineY + spineH + 40;
@@ -665,18 +611,16 @@ async function exportCard(){
       ctx.fillStyle = hex(...rgb);
     }
     ctx.fillRect(x, colTop, Math.ceil(colW)+0.5, colH);
-    ctx.strokeStyle = "rgba(38,34,26,.08)"; ctx.lineWidth = 1;
-    ctx.strokeRect(x+.5, colTop+.5, colW-1, colH-1);
 
-    const onInk = lumOf(...(COLUMN_GRADIENT ? bottomRGB : rgb)) > 0.56 ? ink : "#F3EFE4";
+    const onInk = lumOf(...(COLUMN_GRADIENT ? bottomRGB : rgb)) > 0.56 ? ink : paper;
     ctx.save();
     ctx.translate(x + colW/2, colBottom - 22);
     ctx.rotate(-Math.PI/2);
     ctx.fillStyle = onInk;
-    ctx.font = 'italic 400 26px "EB Garamond", Georgia, serif';
+    ctx.font = '500 24px ' + SANS;
     ctx.fillText(paletteNames[i], 0, -8);
     setTracking(ctx, 1.2);
-    ctx.font = '400 15px "IBM Plex Mono", monospace';
+    ctx.font = '400 15px ' + SANS;
     ctx.globalAlpha = .82;
     ctx.fillText(hex(...rgb), 0, 15);
     ctx.globalAlpha = 1; setTracking(ctx, 0);
@@ -684,14 +628,15 @@ async function exportCard(){
   });
 
   // ---- footer line + mark ----
-  ctx.fillStyle = ink;
-  ctx.font = 'italic 400 22px "EB Garamond", Georgia, serif';
-  ctx.textAlign = "center";
-  ctx.fillText("These colours were found within your image, and returned to you.",
-               W/2, H - M - footerH + 58);
-  // tiny mark
-  const mkY = H - M - 22, mkX = W/2 - 24;
-  paletteRGB.slice(0,4).forEach((rgb,i)=>{ ctx.fillStyle=hex(...rgb); ctx.fillRect(mkX + i*13, mkY, 10, 10); });
+  const footY = H - M - footerH + 34;
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(spineX, footY, spineW, 1);    // hairline
+  ctx.fillStyle = ink; ctx.font = '500 20px ' + SANS;
+  ctx.fillText("Within", spineX, footY + 40);
+  // blink dot after the name
+  const nameW = ctx.measureText("Within").width;
+  ctx.beginPath(); ctx.arc(spineX + nameW + 14, footY + 33, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = inkSoft; ctx.font = '400 17px ' + SANS; ctx.textAlign = "right";
+  ctx.fillText("These colours were found within your image, and returned to you.", spineX + spineW, footY + 40);
   ctx.textAlign = "left";
 
   // ---- download ----

@@ -31,6 +31,6 @@ Two lines at the top of the `<script>`:
 
 ## Credits
 
-Typefaces: [EB Garamond](https://github.com/georgd/EB-Garamond) and [IBM Plex Mono](https://github.com/IBM/plex), loaded from Google Fonts.
+Styled to Deen's Plot, the deeeen.xyz design system: Helvetica, #FAFAF7 paper, hairline rules, light and dark. No web fonts are loaded.
 
 The naming approach and editorial treatment were inspired by [Meditations in Color](https://meditationsincolor.com) by Pixel Symphony.
